@@ -1,11 +1,21 @@
-# Bab 5: RabbitMQ dan Kafka (mode KRaft) untuk praktikum.
-# Jalankan: docker compose up -d   |  dasbor RabbitMQ: http://localhost:15672 (guest/guest)
+# Bab 5: NATS JetStream dan Kafka (mode KRaft) untuk praktikum.
+# Jalankan: docker compose up -d   |  monitoring NATS: http://localhost:8222
+# CLI nats: docker compose run --rm nats-box nats stream ls
 services:
-  rabbitmq:
-    image: rabbitmq:4-management
+  nats:
+    image: nats:2.10-alpine         # sama dengan demo kelas
+    command: ["-js", "-sd", "/data", "-m", "8222"]   # JetStream, direktori data, monitoring
+    volumes: ["natsdata:/data"]     # stream tetap ada bila container dibuat ulang
     ports:
-      - "5672:5672"     # AMQP
-      - "15672:15672"   # dasbor web, guest/guest (hanya lokal)
+      - "127.0.0.1:4222:4222"       # klien NATS
+      - "127.0.0.1:8222:8222"       # monitoring HTTP (hanya lokal)
+
+  nats-box:                         # berisi CLI nats; dijalankan sesekali saja
+    image: natsio/nats-box:0.14.5
+    profiles: ["alat"]
+    environment:
+      NATS_URL: nats://nats:4222
+    depends_on: [nats]
 
   kafka:
     image: apache/kafka:4.0.0      # kunci versi agar dapat diulang
@@ -27,6 +37,9 @@ services:
   notifikasi:
     build: ./notifikasi
     environment:
-      AMQP_HOST: rabbitmq
-    depends_on: [rabbitmq]
+      NATS_URL: nats://nats:4222
+    depends_on: [nats]
     restart: on-failure
+
+volumes:
+  natsdata:

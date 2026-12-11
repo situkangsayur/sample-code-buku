@@ -3,7 +3,7 @@
 Contoh ini berdiri sendiri (SQLite, tanpa broker): kita menyimulasikan broker
 at-least-once yang mengirim sebagian pesan dua kali, lalu menunjukkan bahwa
 poin pelanggan tetap dihitung tepat sekali. Di produksi, tabelnya ada di
-PostgreSQL dan pesan datang dari RabbitMQ/Kafka (lihat consumer_rabbit.py).
+PostgreSQL dan pesan datang dari NATS JetStream/Kafka (lihat consumer_nats.py).
 
 Pemakaian: python consumer_idempoten.py
 """
